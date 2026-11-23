@@ -1,0 +1,56 @@
+[
+  {
+    "id": "AI-04",
+    "name": "reimplemented helper: agent writes a new copy of an existing function, paths diverge",
+    "family": "B",
+    "repo": "quay/quay",
+    "repo_kind": "full-stack app with database",
+    "database": "sqlalchemy,mysql,postgres,alembic,peewee,sqlite,migrations",
+    "stars": 2693,
+    "language": "Python",
+    "license": "Apache-2.0",
+    "pr_url": "https://github.com/quay/quay/pull/4325",
+    "pr_title": "web: consolidate organization hooks and fix cache invalidation (PROJQUAY-6522)",
+    "merged": true,
+    "agent": "Claude_Code",
+    "files": [
+      "web/src/hooks/UseCreateOrganization.ts"
+    ],
+    "what_was_seen": "Create and delete organization lived in two separate hooks that each invalidated only the user query after mutating, while the organization list pages read from organization and superuser query keys. New or deleted organizations did not show up until a reload. The fix folds both mutations into the shared organizations hook and invalidates the keys the list actually uses.",
+    "hunk": "-    async ({name, email}: {name: string; email: string}) => {\n-      return createOrg(name, email);\n-    },\n-    {\n-      onSuccess: () => {\n-        onSuccess();\n-        queryClient.invalidateQueries(['user']);\n-      },\n-      onError: (err) => {\n-        onError(err);",
+    "kind": "fixes",
+    "confidence": "low",
+    "evidence": "fix PR shows the defect",
+    "repaired": "this PR is the repair",
+    "stage_caught": "unknown",
+    "source": "AIDev full-stack fix search"
+  },
+  {
+    "id": "AI-08",
+    "name": "agent-added cache with no invalidation path",
+    "family": "F",
+    "repo": "quay/quay",
+    "repo_kind": "full-stack app with database",
+    "database": "sqlalchemy,mysql,postgres,alembic,peewee,sqlite,migrations",
+    "stars": 2693,
+    "language": "Python",
+    "license": "Apache-2.0",
+    "pr_url": "https://github.com/quay/quay/pull/4325",
+    "pr_title": "web: consolidate organization hooks and fix cache invalidation (PROJQUAY-6522)",
+    "merged": true,
+    "agent": "Claude_Code",
+    "files": [
+      "web/src/hooks/UseOrganizations.ts",
+      "web/src/hooks/UseCreateOrganization.ts",
+      "web/src/hooks/UseDeleteOrganizations.ts"
+    ],
+    "what_was_seen": "The create and delete organization mutations invalidated the ['user'] query on success, while the organization list page reads its rows from queries keyed ['organization', 'superuser', 'organizations'] and ['organization', 'superuser', 'users']. The write path therefore updated the server and left the list cache untouched, so a newly created or deleted organization did not appear until a full reload. The fix adds the list keys to both onSuccess handlers and merges the duplicated hooks. At run time the old shape shows as a successful create toast followed by a table that still lacks the row.",
+    "hunk": "       onSuccess: () => {\n         queryClient.invalidateQueries(['user']);\n+        queryClient.invalidateQueries([\n+          'organization',\n+          'superuser',\n+          'organizations',\n+        ]);\n+        queryClient.invalidateQueries(['organization', 'superuser', 'users']);\n       },",
+    "kind": "fixes",
+    "confidence": "medium",
+    "evidence": "fix PR shows the defect",
+    "repaired": "this PR is the repair",
+    "stage_caught": null,
+    "source": "AIDev full-stack trigger scan"
+  }
+]
