@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong before the fix",
+ "steps": [
+  {
+   "title": "An admin creates an organization",
+   "sub": "UseCreateOrganization \u2192 API call succeeds"
+  },
+  {
+   "title": "The hook refreshes ['user'] in the cache",
+   "sub": ""
+  },
+  {
+   "title": "The list is cached as ['organization','superuser',\u2026]",
+   "sub": "['user'] is not its prefix, so it is not refreshed",
+   "tone": "bad"
+  },
+  {
+   "title": "The table keeps showing the old list",
+   "sub": "Until it goes stale or the page reloads",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the admin sees",
+  "value": "Success toast",
+  "sub": "\"Organization created\"",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "List unchanged",
+  "sub": "The new organization is missing until reload",
+  "tone": "bad"
+ },
+ "caption": "From the code at BASE 2bcc11c5aa (UseOrganizations.ts, UseCreateOrganization.ts, UseDeleteOrganizations.ts) and the fix dff9fa8af8 (PR 4325)."
+}
